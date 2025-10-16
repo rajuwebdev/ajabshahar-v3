@@ -11,7 +11,14 @@ import { PersonProfile } from './type';
 
 const People = () => {
   const [activeFilter, setActiveFilter] = useState(PEOPLE_FILTER[0]);
+  const [visibleCount, setVisibleCount] = useState(4); // Show 4 cards initially
   const { people = [], isLoading } = usePeople({ activeFilter: activeFilter });
+
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => prev + 4); // Load 4 more cards
+  };
+
+  const visiblePeople = people.slice(0, visibleCount);
 
   return (
     <>
@@ -22,24 +29,25 @@ const People = () => {
           {/* Main Content */}
           <div className="max-w-6xl mx-auto px-4 pb-8">
             {/* Search Header */}
-            <div className="text-center songs-about">{PEOPLE_INTRO}</div>
+            <div className="text-center people-about-intro">{PEOPLE_INTRO}</div>
 
             {/* People Count */}
             <div className="text-left mb-2">
-              <h1 className="text-2xl md:text-3xl font-light black-custom-color mb-0 mt-0">
-                {people?.length || 0} people
-              </h1>
+              <h1 className="people-count-text">{people?.length || 0} people</h1>
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap justify-start gap-4 mb-10 border-t pt-3 pb-4">
-              <span className="text-pink font-bold text-white">Filters |</span>
+            <div className="flex flex-wrap justify-start gap-1  border-t-costom pt-3 pb-4">
+              <span className="filter">Filters </span>|
               {PEOPLE_FILTER.map((filter) => (
                 <button
                   key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`border-0 button-font cursor-pointer uppercase transition-colors ${
-                    activeFilter === filter ? 'text-pink text-white' : 'bg-white border search-btn'
+                  onClick={() => {
+                    setActiveFilter(filter);
+                    setVisibleCount(4); // Reset visible count on filter change
+                  }}
+                  className={`border-0 button-font all-text cursor-pointer uppercase transition-colors ${
+                    activeFilter === filter ? ' all-text text-white' : 'bg-white border search-btn'
                   }`}
                 >
                   {filter}
@@ -48,21 +56,22 @@ const People = () => {
             </div>
 
             {/* Results */}
-            <div className="space-y-8">
-              {people.length
-                ? people.map((item: PersonProfile, index) => (
+            <div className="people-card-inner-container">
+              {visiblePeople.length
+                ? visiblePeople.map((item: PersonProfile) => (
                     <div key={item.id} className="bg-white">
-                      {/* Result Item */}
-                      <div className="flex flex-col md:flex-row gap-6">
+                      <div className="flex flex-col md:flex-row gap-6 people-card-wrp">
                         {/* Image */}
-                        <div className="flex-shrink-0">
-                          <div className="w-56 h-32 bg-gray-200 thumbnail-image overflow-hidden">
+                        <div className="flex-shrink-0 w-full md:w-[442px]">
+                          <div className="bg-gray-200 overflow-hidden h-[223px] news-banner-shadow">
+                            {' '}
+                            {/* 👈 fixed height */}
                             {item?.thumbnailURL && (
                               <Image
                                 src={`${BASE_URL}${item?.thumbnailURL}`}
                                 alt={item?.metaTitle || item?.firstName}
-                                width={128}
-                                height={128}
+                                width={442}
+                                height={223}
                                 className="w-full h-full object-cover"
                               />
                             )}
@@ -71,17 +80,15 @@ const People = () => {
 
                         {/* Content */}
                         <div className="flex-1">
-                          {/* Optional Title/Subtitle block (commented out) */}
-                          <h2 className="search-result-page-heading mb-2">
-                            <span>
+                          <h2 className="people-content-heading mb-2">
+                            <span className="h-text">
                               {[item.firstName, item.middleName, item.lastName]
                                 .filter(Boolean)
                                 .join(' ')}
                               {', '}
                             </span>
-
                             {item?.roles?.length && (
-                              <span className="mb-3 italic uppercase">
+                              <span className="mb-3 sub-text">
                                 {item.roles
                                   .filter(
                                     (role) => typeof role === 'string' && !role.startsWith('_')
@@ -90,12 +97,9 @@ const People = () => {
                               </span>
                             )}
                           </h2>
-                          {/* Description */}
                           <p
-                            className="search-result-text mb-4 line-clamp-3 text-base"
-                            dangerouslySetInnerHTML={{
-                              __html: item?.profile || '',
-                            }}
+                            className="card-text mb-4 line-clamp-3 text-base"
+                            dangerouslySetInnerHTML={{ __html: item?.profile || '' }}
                           />
                         </div>
                       </div>
@@ -103,10 +107,23 @@ const People = () => {
                   ))
                 : 'No Results to show!'}
             </div>
+
+            {/* Load More Button */}
+            {visibleCount < people.length && (
+              <div className="text-center people-btn-container">
+                <button
+                  onClick={handleLoadMore}
+                  className="px-6 py-2 bg-pink cursor-pointer text-white rounded  hover:bg-pink-600 transition"
+                >
+                  Load More...
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
     </>
   );
 };
+
 export default People;

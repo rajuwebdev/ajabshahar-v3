@@ -10,7 +10,7 @@ export default function PeoplePage() {
       <FullBackground background={'/people-bg.svg'}>
         <div className="min-h-screen">
           <Header />
-          <div className="inner-container-common">
+          <div className="inner-container-people">
             <main className="relative z-10">
               <div className="mx-auto z-11">
                 <People />
